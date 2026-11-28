@@ -5,6 +5,7 @@ import {
   Transition,
   useContext,
   signal,
+  type Signal,
   type TransitionState,
 } from "kiru"
 import { canvasDimentsion } from "../signals"
@@ -130,8 +131,32 @@ export function ToastContextProvider({ children }: ToastProviderProps) {
   })
 
   let lastToastTs = 0
-  let politeTimer: ReturnType<typeof setTimeout> | undefined
-  let assertiveTimer: ReturnType<typeof setTimeout> | undefined
+
+  const makeAnnouncer = (announcement: Signal<string>) => {
+    const queue: string[] = []
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const drain = () => {
+      const message = queue.shift()
+      if (message === undefined) {
+        timer = undefined
+        return
+      }
+      announcement.value = ""
+      timer = setTimeout(() => {
+        announcement.value = message
+        timer = setTimeout(drain, 100)
+      }, 50)
+    }
+    return (message: string) => {
+      queue.push(message)
+      if (timer === undefined) {
+        drain()
+      }
+    }
+  }
+
+  const announcePolite = makeAnnouncer(politeAnnouncement)
+  const announceAssertive = makeAnnouncer(assertiveAnnouncement)
 
   const showToast = (
     type: Toast["type"],
@@ -147,21 +172,10 @@ export function ToastContextProvider({ children }: ToastProviderProps) {
       expires: ts + (duration ?? defaultDuration),
     }
     toasts.value = evictOverflowToasts([...toasts.value, toast])
-    const announcement =
-      type === "error" ? assertiveAnnouncement : politeAnnouncement
     if (type === "error") {
-      clearTimeout(assertiveTimer)
+      announceAssertive(message)
     } else {
-      clearTimeout(politeTimer)
-    }
-    announcement.value = ""
-    const timer = setTimeout(() => {
-      announcement.value = message
-    }, 50)
-    if (type === "error") {
-      assertiveTimer = timer
-    } else {
-      politeTimer = timer
+      announcePolite(message)
     }
   }
 
