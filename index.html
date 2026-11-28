@@ -43,12 +43,17 @@
         document.getElementById("load-fallback-reload").addEventListener("click", function () {
           location.reload()
         })
+        var confirmTimer = null
         var timer = setTimeout(function () {
-          if (root.childElementCount === 0) fallback.hidden = false
+          if (root.childElementCount > 0) return
+          confirmTimer = setTimeout(function () {
+            if (root.childElementCount === 0) fallback.hidden = false
+          }, 8000)
         }, 8000)
         var observer = new MutationObserver(function () {
           if (root.childElementCount > 0) {
             clearTimeout(timer)
+            clearTimeout(confirmTimer)
             fallback.hidden = true
             observer.disconnect()
           }
