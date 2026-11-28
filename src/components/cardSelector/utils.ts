@@ -40,10 +40,10 @@ export function clampSpawnToViewport(
   const viewportH = document.documentElement.clientHeight || window.innerHeight
   const viewLeft = window.scrollX
   const viewTop = window.scrollY
-  const loX = Math.min(viewLeft, base.x)
-  const hiX = Math.max(viewLeft + viewportW - w, base.x)
-  const loY = Math.min(viewTop, base.y)
-  const hiY = Math.max(viewTop + viewportH - h, base.y)
+  const loX = viewportW >= w ? Math.min(viewLeft, base.x) : Math.max(0, viewLeft)
+  const hiX = viewportW >= w ? Math.max(viewLeft + viewportW - w, base.x) : Math.max(0, viewLeft)
+  const loY = viewportH >= h ? Math.min(viewTop, base.y) : Math.max(0, viewTop)
+  const hiY = viewportH >= h ? Math.max(viewTop + viewportH - h, base.y) : Math.max(0, viewTop)
   const x = Math.min(Math.max(position.x, loX), hiX)
   const y = Math.min(Math.max(position.y, loY), hiY)
   return { x: Math.min(x, max.x), y: Math.min(y, max.y) }
