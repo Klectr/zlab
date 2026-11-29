@@ -27,6 +27,20 @@ export function updateLocalStorage(
   return collection
 }
 
+export function persistHealedLoadedStore(
+  location: CardTypes,
+  collection: Signal<Record<string, Card<CardTypes>>>,
+  raw: string | null
+) {
+  if (raw === null) return
+  try {
+    if (JSON.stringify(collection.value) !== raw)
+      updateLocalStorage(location, collection)
+  } catch {
+    return
+  }
+}
+
 const unloadFlushes = new Map<string, Set<() => void>>()
 let unloadListenersInstalled = false
 
