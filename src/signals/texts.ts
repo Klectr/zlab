@@ -6,6 +6,7 @@ import {
   claimLoadedCardId,
   clampCardEntryToCanvas,
   isValidCardEntry,
+  persistHealedLoadedStore,
 } from "../utils/localStorage"
 import { createId } from "../utils/createId"
 
@@ -44,6 +45,7 @@ function loadLocalStorage(): boolean {
         delete texts.value[key]
       }
     }
+    if (droppedAny) persistHealedLoadedStore(CardTypes.TEXTS, texts, raw)
     if (droppedAny && raw !== null) {
       backupCorruptStoredValue("texts", raw)
       return true
