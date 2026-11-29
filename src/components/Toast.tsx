@@ -97,7 +97,11 @@ export function ToastContextProvider({ children }: ToastProviderProps) {
   const evictOverflowToasts = (list: Toast[]) => {
     const budget = toastStackBudget()
     while (list.length > 1 && stackHeight(list) > budget) {
-      const evicted = list.shift()!
+      const idx = list.findIndex(
+        (toast, i) => i < list.length - 1 && !pauseSources.has(toast.ts)
+      )
+      if (idx === -1) break
+      const [evicted] = list.splice(idx, 1)
       pauseSources.delete(evicted.ts)
     }
     return list
