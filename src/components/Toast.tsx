@@ -85,7 +85,7 @@ export function ToastContextProvider({ children }: ToastProviderProps) {
       canvasDimentsion.value.height / (viewportHeight / 2)
     )
     const minimapReserve = canvasDimentsion.value.height / scaleFactor + 20 + 64
-    return window.innerHeight - stackTop - minimapReserve + 64
+    return viewportHeight - stackTop - minimapReserve + 64
   }
 
   const stackHeight = (list: Toast[]) =>
