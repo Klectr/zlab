@@ -13,7 +13,7 @@ export function StickyNoteButton() {
     const { pageX, pageY } = clickSpawnPoint(e)
     const base = {
       x: Math.min(Math.max(0, pageX - 100), Math.max(0, canvasDimentsion.value.width - 200)),
-      y: Math.min(Math.max(0, pageY + (window.innerHeight / 2) - 100), Math.max(0, canvasDimentsion.value.height - 200))
+      y: Math.min(Math.max(0, pageY + ((document.documentElement.clientHeight || window.innerHeight) / 2) - 100), Math.max(0, canvasDimentsion.value.height - 200))
     }
     const spawn = cascadeSpawnPosition(
       base,
