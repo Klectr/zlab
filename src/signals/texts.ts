@@ -46,11 +46,13 @@ function loadLocalStorage(): boolean {
         delete texts.value[key]
       }
     }
-    if (droppedAny) persistHealedLoadedStore(CardTypes.TEXTS, texts, raw)
     if (droppedAny && raw !== null) {
-      backupCorruptStoredValue("texts", raw)
+      const backedUp = backupCorruptStoredValue("texts", raw)
+      persistHealedLoadedStore(CardTypes.TEXTS, texts, raw)
+      if (!backedUp) backupCorruptStoredValue("texts", raw)
       return true
     }
+    if (droppedAny) persistHealedLoadedStore(CardTypes.TEXTS, texts, raw)
     return false
   } catch {
     texts.value = {}
