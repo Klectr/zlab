@@ -9,12 +9,16 @@ import { focusedItem } from "../../signals"
 
 export function CardSelector() {
   const containerRef = ref<HTMLDivElement>(null)
-  const centeredLeft = signal(window.innerWidth / 2)
+  const centeredLeft = signal(
+    (document.documentElement.clientWidth || window.innerWidth) / 2
+  )
 
   onMount(() => {
     const _updateCenteredLeft = () => {
       const width = containerRef.current?.getBoundingClientRect().width ?? 1
-      centeredLeft.value = Math.max(0, window.innerWidth / 2 - width / 2)
+      const viewportWidth =
+        document.documentElement.clientWidth || window.innerWidth
+      centeredLeft.value = Math.max(0, viewportWidth / 2 - width / 2)
     }
     _updateCenteredLeft()
     window.addEventListener("resize", _updateCenteredLeft)
