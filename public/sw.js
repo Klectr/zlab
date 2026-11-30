@@ -1,4 +1,4 @@
-const CACHE_NAME = "zlab-v57"
+const CACHE_NAME = "zlab-v58"
 
 async function bodyLooksHtml(response) {
   try {
@@ -398,7 +398,7 @@ self.addEventListener("activate", (event) => {
           keys
             .filter((key) => {
               const match = stagingPattern.exec(key)
-              return match !== null && Number(match[1]) < currentVersion
+              return match !== null && Number(match[1]) <= currentVersion
             })
             .map((key) => caches.delete(key).catch(() => {}))
         )
