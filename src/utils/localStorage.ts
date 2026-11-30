@@ -74,12 +74,13 @@ export function registerUnloadFlush(location: string, flush: () => void) {
   }
 }
 
-export function backupCorruptStoredValue(key: string, raw: string) {
+export function backupCorruptStoredValue(key: string, raw: string): boolean {
   try {
-    if (localStorage.getItem(`${key}.corrupt`) !== null) return
+    if (localStorage.getItem(`${key}.corrupt`) !== null) return true
     localStorage.setItem(`${key}.corrupt`, raw)
+    return true
   } catch {
-    return
+    return false
   }
 }
 

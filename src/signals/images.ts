@@ -46,11 +46,13 @@ function loadLocalStorage(): boolean {
         delete images.value[key]
       }
     }
-    if (droppedAny) persistHealedLoadedStore(CardTypes.IMAGES, images, raw)
     if (droppedAny && raw !== null) {
-      backupCorruptStoredValue("images", raw)
+      const backedUp = backupCorruptStoredValue("images", raw)
+      persistHealedLoadedStore(CardTypes.IMAGES, images, raw)
+      if (!backedUp) backupCorruptStoredValue("images", raw)
       return true
     }
+    if (droppedAny) persistHealedLoadedStore(CardTypes.IMAGES, images, raw)
     return false
   } catch {
     images.value = {}
