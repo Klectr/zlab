@@ -73,6 +73,7 @@ function addImage(data: Omit<ImageCardType, "id">) {
 function restoreImage(card: ImageCardType) {
   images.value[card.id] = card
   images.notify()
+  focusedItem.value = card.id
 }
 function removeImage(id: ImageCardType["id"]) {
   delete images.value[id]

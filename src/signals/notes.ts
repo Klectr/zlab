@@ -71,6 +71,7 @@ function addNote(data: Omit<NoteCardType, "id">) {
 function restoreNote(card: NoteCardType) {
   notes.value[card.id] = card
   notes.notify()
+  focusedItem.value = card.id
 }
 function removeNote(id: NoteCardType["id"]) {
   delete notes.value[id]
