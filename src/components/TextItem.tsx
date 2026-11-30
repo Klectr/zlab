@@ -808,6 +808,7 @@ export function TextItem(props: TextCardProps) {
           left: `${it.position.x}px`,
           maxWidth: `${Math.max(0, canvasDimentsion.value.width - it.position.x)}px`,
           maxHeight: `${Math.max(0, canvasDimentsion.value.height - it.position.y)}px`,
+          minWidth: focusedItem.value === itemKey ? '64px' : '',
           userSelect: focusedItem.value === itemKey ? 'text' : 'none',
         }}
       >
