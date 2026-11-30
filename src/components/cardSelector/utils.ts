@@ -14,7 +14,9 @@ export function clickSpawnPoint(e: {
   if (e.clientX !== 0 || e.clientY !== 0)
     return { pageX: e.pageX, pageY: e.pageY }
   return {
-    pageX: window.scrollX + window.innerWidth / 2,
+    pageX:
+      window.scrollX +
+      (document.documentElement.clientWidth || window.innerWidth) / 2,
     pageY: window.scrollY,
   }
 }
