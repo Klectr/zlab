@@ -24,6 +24,7 @@ function loadLocalStorage(): boolean {
       images.value = {}
       if (raw === null) return false
       backupCorruptStoredValue("images", raw)
+      persistHealedLoadedStore(CardTypes.IMAGES, images, raw)
       return true
     }
     images.value = parsed
@@ -55,6 +56,7 @@ function loadLocalStorage(): boolean {
     images.value = {}
     if (raw === null) return false
     backupCorruptStoredValue("images", raw)
+    persistHealedLoadedStore(CardTypes.IMAGES, images, raw)
     return true
   }
 }

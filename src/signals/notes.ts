@@ -23,6 +23,7 @@ function loadLocalStorage(): boolean {
       notes.value = {}
       if (raw === null) return false
       backupCorruptStoredValue("notes", raw)
+      persistHealedLoadedStore(CardTypes.NOTES, notes, raw)
       return true
     }
     notes.value = parsed
@@ -53,6 +54,7 @@ function loadLocalStorage(): boolean {
     notes.value = {}
     if (raw === null) return false
     backupCorruptStoredValue("notes", raw)
+    persistHealedLoadedStore(CardTypes.NOTES, notes, raw)
     return true
   }
 }
