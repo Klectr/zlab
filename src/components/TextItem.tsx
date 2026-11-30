@@ -139,10 +139,12 @@ export function TextItem(props: TextCardProps) {
     const elW = Math.min(elDems.width, canvasDimentsion.value.width)
     const elH = Math.min(elDems.height, canvasDimentsion.value.height)
     if (elW <= 0 || elH <= 0) return false
-    const newDems: Card<CardTypes.TEXTS>['dimensions'] = { w: elW, h: elH }
+    const floorActive = focusedItem.value === itemKey && elW <= 64
+    const storeW = floorActive ? item.value.dimensions.w : elW
+    const newDems: Card<CardTypes.TEXTS>['dimensions'] = { w: storeW, h: elH }
     const pos = item.value.position
     const clampedPos = {
-      x: Math.min(Math.max(pos.x, 0), Math.max(0, canvasDimentsion.value.width - elW)),
+      x: Math.min(Math.max(pos.x, 0), Math.max(0, canvasDimentsion.value.width - storeW)),
       y: Math.min(Math.max(pos.y, 0), Math.max(0, canvasDimentsion.value.height - elH)),
     }
     if (clampedPos.x !== pos.x || clampedPos.y !== pos.y) {
