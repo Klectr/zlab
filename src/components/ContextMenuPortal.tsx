@@ -303,8 +303,10 @@ export function ContextMenuPortal({
         ready.value = true
       } else {
         untrack(() => {
-          const x = Math.max(0, Math.min(pos.value.x, Math.max(0, window.innerWidth - rect.width)))
-          const y = Math.max(0, Math.min(pos.value.y, Math.max(0, window.innerHeight - rect.height)))
+          const viewportWidth = document.documentElement.clientWidth || window.innerWidth
+          const viewportHeight = document.documentElement.clientHeight || window.innerHeight
+          const x = Math.max(0, Math.min(pos.value.x, Math.max(0, viewportWidth - rect.width)))
+          const y = Math.max(0, Math.min(pos.value.y, Math.max(0, viewportHeight - rect.height)))
           if (x !== pos.value.x || y !== pos.value.y) pos.value = { x, y }
         })
         ready.value = true
@@ -372,9 +374,9 @@ export function ContextMenuPortal({
             left: `${pos.value.x}px`,
             top: `${pos.value.y}px`,
             zIndex: `1000`,
-            minWidth: "min(150px, 100vw)",
-            maxWidth: "100vw",
-            maxHeight: "100vh",
+            minWidth: "min(150px, 100%)",
+            maxWidth: "100%",
+            maxHeight: "100%",
             overflowX: "auto",
             overflowY: "auto",
             opacity: ready.value ? "1" : "0",
