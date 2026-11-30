@@ -11,7 +11,7 @@ export function ImageCardButton() {
     const spawn = cascadeSpawnPosition(
       {
         x: Math.max(0, pageX - 100),
-        y: Math.max(0, pageY + (window.innerHeight / 2) - 100)
+        y: Math.max(0, pageY + ((document.documentElement.clientHeight || window.innerHeight) / 2) - 100)
       },
       allCardPositions(),
       {
