@@ -73,6 +73,7 @@ function addText(data: Omit<TextCardType, "id">) {
 function restoreText(card: TextCardType) {
   texts.value[card.id] = card
   texts.notify()
+  focusedItem.value = card.id
 }
 function removeText(id: TextCardType["id"]) {
   delete texts.value[id]
