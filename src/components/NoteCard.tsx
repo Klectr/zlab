@@ -540,7 +540,7 @@ export function NoteCard(props: NoteCardProps) {
               <div className={"flex gap-1 items-center"}>
                 <HelpIcon onMouseOver={_handleHelpHover} onMouseOut={_handleHelpOut} onClick={_handleHelpClick} describedBy={`note-shortcuts-${itemKey}`} expanded={showHelp.value} label={`Show note shortcuts${nameSuffix}`} />
                 {/* Save indicator*/}
-                <div style={saveIndicatorStyle} className="rounded-full w-1 h-1 dark:bg-white bg-green-700"></div>
+                <div style={saveIndicatorStyle} className="rounded-full w-1 h-1 border border-green-700 dark:border-white dark:bg-white bg-green-700"></div>
                 <span role="status" className="sr-only">{isUnsaved ? "Unsaved changes" : ""}</span>
               </div>
               <div className="flex gap-2">
