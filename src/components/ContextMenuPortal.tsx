@@ -3,6 +3,24 @@ import { initMouseTracking, mouse } from "../utils/mouse"
 
 const noopClick = () => {}
 
+const iosNoopCounts = new Map<Element, number>()
+
+function acquireIosNoop(el: Element) {
+  const count = iosNoopCounts.get(el) ?? 0
+  if (count === 0) el.addEventListener("click", noopClick)
+  iosNoopCounts.set(el, count + 1)
+}
+
+function releaseIosNoop(el: Element) {
+  const count = iosNoopCounts.get(el) ?? 0
+  if (count <= 1) {
+    iosNoopCounts.delete(el)
+    el.removeEventListener("click", noopClick)
+  } else {
+    iosNoopCounts.set(el, count - 1)
+  }
+}
+
 function eventMenuTriggerId(e: Event): string | null {
   const t = e.target as HTMLElement | null
   if (t && typeof t.closest === "function") {
@@ -126,11 +144,9 @@ export function ContextMenuPortal({
     const iosNoopTargets: Element[] = isIOS
       ? [...Array.from(document.body.children), document.documentElement]
       : []
-    iosNoopTargets.forEach((el) => el.addEventListener("click", noopClick))
+    iosNoopTargets.forEach(acquireIosNoop)
     return () => {
-      iosNoopTargets.forEach((el) =>
-        el.removeEventListener("click", noopClick)
-      )
+      iosNoopTargets.forEach(releaseIosNoop)
       closeHandlers.delete(closeSelf)
       openPortals.delete(open)
       document.removeEventListener("click", _handleClickOutside, {
