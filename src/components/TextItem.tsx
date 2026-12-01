@@ -131,6 +131,7 @@ export function TextItem(props: TextCardProps) {
   const autoFocusText = consumeEditorFocus(itemKey)
 
   let lastMeasuredFontSize: number | null = null
+  let suppressMeasureClamp = false
   let resizeObserver: ResizeObserver | null = null
 
   function _measureAndStoreDimensions() {
@@ -147,7 +148,7 @@ export function TextItem(props: TextCardProps) {
       x: Math.min(Math.max(pos.x, 0), Math.max(0, canvasDimentsion.value.width - storeW)),
       y: Math.min(Math.max(pos.y, 0), Math.max(0, canvasDimentsion.value.height - elH)),
     }
-    if (clampedPos.x !== pos.x || clampedPos.y !== pos.y) {
+    if (!suppressMeasureClamp && (clampedPos.x !== pos.x || clampedPos.y !== pos.y)) {
       TextSignal.default.updateTextProperty(itemKey, 'position', clampedPos)
     }
     TextSignal.default.updateTextProperty(itemKey, 'dimensions', newDems)
@@ -313,6 +314,7 @@ export function TextItem(props: TextCardProps) {
     initialFontSize.current = item.value.fontSize
     initialResizeW.current = item.value.dimensions.w
     initialResizeH.current = item.value.dimensions.h
+    dragStartPos.current = { x: item.value.position.x, y: item.value.position.y }
     dragKind.current = "resize"
     pressed.value = true
     window.addEventListener('mousemove', _handleResizeMove)
@@ -348,7 +350,20 @@ export function TextItem(props: TextCardProps) {
     if (dragKind.current === "move" && dragStartPos.current) {
       TextSignal.default.updateTextProperty(itemKey, 'position', { x: dragStartPos.current.x, y: dragStartPos.current.y })
     } else if (dragKind.current === "resize") {
+      suppressMeasureClamp = true
       TextSignal.default.updateTextProperty(itemKey, 'fontSize', initialFontSize.current)
+      if (dragStartPos.current) {
+        TextSignal.default.updateTextProperty(itemKey, 'position', { x: dragStartPos.current.x, y: dragStartPos.current.y })
+      }
+      if (typeof requestAnimationFrame !== "undefined") {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            suppressMeasureClamp = false
+          })
+        })
+      } else {
+        suppressMeasureClamp = false
+      }
     }
     _handleMouseUp()
     _handleResizeMouseUp()
