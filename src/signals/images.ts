@@ -23,8 +23,9 @@ function loadLocalStorage(): boolean {
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
       images.value = {}
       if (raw === null) return false
-      backupCorruptStoredValue("images", raw)
+      const backedUp = backupCorruptStoredValue("images", raw)
       persistHealedLoadedStore(CardTypes.IMAGES, images, raw)
+      if (!backedUp) backupCorruptStoredValue("images", raw)
       return true
     }
     images.value = parsed
@@ -57,8 +58,9 @@ function loadLocalStorage(): boolean {
   } catch {
     images.value = {}
     if (raw === null) return false
-    backupCorruptStoredValue("images", raw)
+    const backedUp = backupCorruptStoredValue("images", raw)
     persistHealedLoadedStore(CardTypes.IMAGES, images, raw)
+    if (!backedUp) backupCorruptStoredValue("images", raw)
     return true
   }
 }
