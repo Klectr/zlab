@@ -262,6 +262,18 @@ function ToastItem({
         type="button"
         aria-label={`Dismiss notification: ${toast.message}`}
         onclick={onDismiss}
+        onkeydown={(e: Kiru.KeyboardEvent<HTMLButtonElement>) => {
+          if (
+            e.key === "Escape" &&
+            !e.ctrlKey &&
+            !e.metaKey &&
+            !e.altKey &&
+            !e.shiftKey
+          ) {
+            e.stopPropagation()
+            onDismiss()
+          }
+        }}
         onfocus={() => onPause("focus")}
         onblur={() => onResume("focus")}
         className="absolute right-1 top-1 cursor-pointer px-2 py-0.5 leading-none text-[#e5e5e5]"
