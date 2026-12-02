@@ -107,6 +107,16 @@ body {
   @apply bg-error;
 }
 
+@media (forced-colors: active) {
+  .toast {
+    border: 1px solid CanvasText;
+  }
+
+  #context-menu-portal > div {
+    border: 1px solid CanvasText;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
