@@ -628,6 +628,20 @@ export function TextItem(props: TextCardProps) {
       const hasFiles = (dt.files ?? []).length > 0 || Array.from(dt.items ?? []).some((i) => i.kind === "file")
       if (hasFiles) {
         e.preventDefault()
+        const companion = _companionText(dt)
+        if (companion && companion.trim()) {
+          const fileNames = new Set<string>()
+          for (const f of Array.from(dt.files ?? [])) if (f.name) fileNames.add(f.name)
+          for (const i of Array.from(dt.items ?? [])) {
+            if (i.kind !== "file") continue
+            const f = typeof i.getAsFile === "function" ? i.getAsFile() : null
+            if (f?.name) fileNames.add(f.name)
+          }
+          if (!fileNames.has(companion.trim())) {
+            _insertPlainText(companion)
+            return
+          }
+        }
         toast.showToast("error", "Only image files can be pasted.")
       }
       return
