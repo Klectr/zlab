@@ -306,6 +306,7 @@ export function TextItem(props: TextCardProps) {
   }
 
   function _handleResizeMouseDown(e: Kiru.MouseEvent<HTMLButtonElement>) {
+    focusedItem.value = itemKey
     if (e.button !== 0) return
     disarmActiveDrags()
     e.stopPropagation()
