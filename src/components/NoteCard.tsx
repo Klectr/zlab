@@ -5,6 +5,7 @@ import notes, { NoteCardType } from "../signals/notes"
 import { LayerEnum } from "../utils/enums"
 import { useThemeDetector } from "../utils/useThemeDetector"
 import { EditorView } from "@codemirror/view"
+import { openSearchPanel } from "@codemirror/search"
 import { MarkDownEditor, type MarkDownEditorChange } from "./MarkDownEditor/MarkDownEditor"
 
 import { Divider } from "./Divider"
@@ -448,6 +449,17 @@ export function NoteCard(props: NoteCardProps) {
         e.preventDefault()
         _handleClose()
         break
+      case 'f':
+      case 'F': {
+        if (inEditableTarget) return
+        if (openContextMenu.value) return
+        const editorEl = cardRef.current?.querySelector(".cm-editor")
+        const view = editorEl ? EditorView.findFromDOM(editorEl as HTMLElement) : null
+        if (!view) return
+        e.preventDefault()
+        openSearchPanel(view)
+        break
+      }
       case 'e':
       case 'E':
         if (inTextTarget) return
