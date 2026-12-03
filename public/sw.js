@@ -1,4 +1,4 @@
-const CACHE_NAME = "zlab-v59"
+const CACHE_NAME = "zlab-v60"
 
 async function bodyLooksHtml(response) {
   try {
@@ -72,10 +72,8 @@ async function stableAssetBodyOk(pathname, response) {
     }
     if (pathname.endsWith(".js") || pathname.endsWith(".css")) {
       const contentType = (response.headers?.get?.("content-type") ?? "").toLowerCase()
-      if (contentType) {
-        if (pathname.endsWith(".js") && !contentType.includes("javascript") && !contentType.includes("ecmascript")) return false
-        if (pathname.endsWith(".css") && !contentType.includes("text/css")) return false
-      }
+      if (pathname.endsWith(".js") && !contentType.includes("javascript") && !contentType.includes("ecmascript")) return false
+      if (pathname.endsWith(".css") && !contentType.includes("text/css")) return false
       const bytes = new Uint8Array(await response.clone().arrayBuffer())
       return bytes.length > 0
     }
