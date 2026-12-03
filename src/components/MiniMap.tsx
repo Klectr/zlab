@@ -85,6 +85,7 @@ export function MiniMap() {
         onmousedown={(e: Kiru.MouseEvent<HTMLDivElement>) => {
           if (e.button !== 0) return
           if (e.target !== e.currentTarget) return
+          const startFocusedItem = focusedItem.value
           focusedItem.value = null
           const mapEl = e.currentTarget
           const startScrollX = window.scrollX
@@ -123,6 +124,7 @@ export function MiniMap() {
             ev.preventDefault()
             ev.stopPropagation()
             window.scrollTo({ left: startScrollX, top: startScrollY, behavior: "auto" })
+            focusedItem.value = startFocusedItem
             _handleMouseUp()
           }
           function _handleMouseUp(ev?: MouseEvent) {
