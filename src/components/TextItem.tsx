@@ -830,7 +830,7 @@ export function TextItem(props: TextCardProps) {
         aria-label={`Text item${nameSuffix}`}
         onmousedown={_handleMouseDown}
         oncontextmenu={_handleMouseClick}
-        className="text-container dark:text-white transition flex flex-col justify-stretch rounded absolute touch-none"
+        className="group/textitem text-container dark:text-white transition flex flex-col justify-stretch rounded absolute touch-none"
         style={{
           outline: outline,
           fontSize: fontSize,
@@ -843,8 +843,8 @@ export function TextItem(props: TextCardProps) {
           userSelect: focusedItem.value === itemKey ? 'text' : 'none',
         }}
       >
-        <MenuIcon label={`Text menu${nameSuffix}`} controls={menuId} expanded={openContextMenu.value} onClick={_handleMenuButtonClick} onKeyDown={_handleMenuButtonKeyDown} buttonClass={`cursor-pointer w-4 h-4 absolute top-0 left-0 z-10${focusedItem.value === itemKey ? "" : " opacity-0 pointer-events-none focus-visible:opacity-100 focus-visible:pointer-events-auto"}`} iconClass="w-4 h-4 block" />
-        <HelpIcon onMouseOver={_handleHelpHover} onMouseOut={_handleHelpOut} onClick={_handleHelpClick} describedBy={`text-shortcuts-${itemKey}`} expanded={showHelp.value} label={`Show text shortcuts${nameSuffix}`} buttonClass={`cursor-pointer w-4 h-4 absolute top-0 left-[24px] z-10${focusedItem.value === itemKey ? "" : " opacity-0 pointer-events-none focus-visible:opacity-100 focus-visible:pointer-events-auto"}`} iconClass="w-4 h-4 block" />
+        <MenuIcon label={`Text menu${nameSuffix}`} controls={menuId} expanded={openContextMenu.value} onClick={_handleMenuButtonClick} onKeyDown={_handleMenuButtonKeyDown} buttonClass={`cursor-pointer w-4 h-4 absolute top-0 left-0 z-10${focusedItem.value === itemKey ? "" : " opacity-0 pointer-events-none group-hover/textitem:opacity-100 group-hover/textitem:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto"}`} iconClass="w-4 h-4 block" />
+        <HelpIcon onMouseOver={_handleHelpHover} onMouseOut={_handleHelpOut} onClick={_handleHelpClick} describedBy={`text-shortcuts-${itemKey}`} expanded={showHelp.value} label={`Show text shortcuts${nameSuffix}`} buttonClass={`cursor-pointer w-4 h-4 absolute top-0 left-[24px] z-10${focusedItem.value === itemKey ? "" : " opacity-0 pointer-events-none group-hover/textitem:opacity-100 group-hover/textitem:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto"}`} iconClass="w-4 h-4 block" />
         <CloseIcon cb={_handleClose} itemId={it.id} label={`Delete text${nameSuffix}`} />
 
         <div
@@ -929,7 +929,7 @@ function CloseIcon({ cb, itemId, label }: CloseIconProps) {
         type="button"
         aria-label={label}
         onclick={cb}
-        className={`text-close cursor-pointer w-4 h-4 absolute top-0 right-0 z-10${focusedItem.value === itemId ? "" : " opacity-0 pointer-events-none focus-visible:opacity-100 focus-visible:pointer-events-auto"}`}
+        className={`text-close cursor-pointer w-4 h-4 absolute top-0 right-0 z-10${focusedItem.value === itemId ? "" : " opacity-0 pointer-events-none group-hover/textitem:opacity-100 group-hover/textitem:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto"}`}
       >
         <svg
           aria-hidden="true"
@@ -968,7 +968,7 @@ function ExpandIcon({ cb, itemId, label }: ExpandIconProps) {
         aria-label={label}
         tabIndex={-1}
         onmousedown={cb}
-        className={`h-4 w-4 absolute right-[-6px] bottom-[-6px] cursor-se-resize touch-none${focusedItem.value === itemId ? "" : " opacity-0 pointer-events-none focus-visible:opacity-100 focus-visible:pointer-events-auto"}`}
+        className={`h-4 w-4 absolute right-[-6px] bottom-[-6px] cursor-se-resize touch-none${focusedItem.value === itemId ? "" : " opacity-0 pointer-events-none group-hover/textitem:opacity-100 group-hover/textitem:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto"}`}
       >
         <svg
           aria-hidden="true"
