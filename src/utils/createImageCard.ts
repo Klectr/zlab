@@ -1,7 +1,5 @@
 import { ImagesSignal, canvasDimentsion, focusedItem, getBoardEpoch } from "../signals"
 import images from "../signals/images"
-import notes from "../signals/notes"
-import texts from "../signals/texts"
 import { CardTypes } from "../types"
 import { cascadeSpawnPosition } from "./cascadeSpawnPosition"
 import { isValidImageContents, updateLocalStorage } from "./localStorage"
@@ -63,6 +61,9 @@ export function imageFilesFromHtml(html: string): File[] {
     .filter((f): f is File => !!f)
 }
 
+const pendingBatchImageIds = new Set<string>()
+let pendingImageLoads = 0
+
 export function createImageCardFromFile(
   file: File,
   position: { x: number; y: number },
@@ -78,14 +79,18 @@ export function createImageCardFromFile(
   }
   const epochAtStart = getBoardEpoch()
   const focusAtStart = focusedItem.value
-  const idsAtStart = new Set([
-    ...Object.keys(notes.notes.value),
-    ...Object.keys(texts.texts.value),
-    ...Object.keys(images.images.value),
-  ])
+  pendingImageLoads++
+  let settled = false
+  const settle = () => {
+    if (settled) return
+    settled = true
+    pendingImageLoads--
+    if (pendingImageLoads === 0) pendingBatchImageIds.clear()
+  }
   const reader = new FileReader()
   reader.readAsDataURL(file)
   reader.onerror = function () {
+    settle()
     if (getBoardEpoch() !== epochAtStart) return
     onLoadError()
   }
@@ -98,13 +103,18 @@ export function createImageCardFromFile(
     }
     const image = document.createElement("img")
     image.onerror = function () {
+      settle()
       if (getBoardEpoch() !== epochAtStart) return
       onLoadError()
     }
     image.onload = function () {
-      if (getBoardEpoch() !== epochAtStart) return
+      if (getBoardEpoch() !== epochAtStart) {
+        settle()
+        return
+      }
       const { width, height } = image
       if (!(width > 0) || !(height > 0)) {
+        settle()
         onLoadError()
         return
       }
@@ -121,6 +131,7 @@ export function createImageCardFromFile(
 
       const content = result
       if (typeof content !== "string" || !isValidImageContents(content)) {
+        settle()
         onLoadError()
         return
       }
@@ -166,9 +177,10 @@ export function createImageCardFromFile(
           h: normalizedH
         }
       })
+      pendingBatchImageIds.add(imgId)
       if (
         focusBeforeAdd !== focusAtStart &&
-        (focusBeforeAdd === null || idsAtStart.has(focusBeforeAdd))
+        !pendingBatchImageIds.has(focusBeforeAdd as string)
       )
         focusedItem.value = focusBeforeAdd
       onSuccess?.()
@@ -177,15 +189,21 @@ export function createImageCardFromFile(
         updateLocalStorage(CardTypes.IMAGES, images.images).notify()
         onPersisted?.()
       } catch (e: unknown) {
-        if (!(e instanceof DOMException) || e.name !== "LocalStorageError") return
+        if (!(e instanceof DOMException) || e.name !== "LocalStorageError") {
+          settle()
+          return
+        }
         onPersistError()
         ImagesSignal.default.removeImage(imgId)
+        pendingBatchImageIds.delete(imgId)
         try {
           updateLocalStorage(CardTypes.IMAGES, images.images).notify()
         } catch {
+          settle()
           return
         }
       }
+      settle()
     }
     image.src = result as string
   }
