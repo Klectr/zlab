@@ -333,8 +333,8 @@ export function NoteCard(props: NoteCardProps) {
   function _handleMouseClick(e: Kiru.MouseEvent<HTMLDivElement>) {
     const target = e.target as HTMLElement | null
     if (target && typeof target.closest === "function" && target.closest(".cm-editor")) return
-    if (pressed.value || isAnyDragArmed()) return
     e.preventDefault()
+    if (pressed.value || isAnyDragArmed()) return
     const rect = e.currentTarget.getBoundingClientRect()
     mouse.value = {
       x: e.clientX !== 0 ? e.clientX : rect.left,

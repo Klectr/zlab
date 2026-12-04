@@ -324,8 +324,8 @@ export function ImageCard(props: ImageCardProps) {
   })
 
   function _handleMouseClick(e: Kiru.MouseEvent<HTMLDivElement>) {
-    if (pressed.value || isAnyDragArmed()) return
     e.preventDefault()
+    if (pressed.value || isAnyDragArmed()) return
     const rect = e.currentTarget.getBoundingClientRect()
     mouse.value = {
       x: e.clientX !== 0 ? e.clientX : rect.left,
