@@ -29,6 +29,7 @@ function loadLocalStorage(): boolean {
     }
     notes.value = parsed
     let droppedAny = false
+    let rekeyedAny = false
     for (const [key, entry] of Object.entries(notes.value)) {
       if (!isValidCardEntry(entry, false, key)) {
         delete notes.value[key]
@@ -39,7 +40,7 @@ function loadLocalStorage(): boolean {
       entry.type = CardTypes.NOTES
       const claimedId = claimLoadedCardId(key)
       if (claimedId !== key) {
-        droppedAny = true
+        rekeyedAny = true
         entry.id = claimedId
         notes.value[claimedId] = entry
         delete notes.value[key]
@@ -51,7 +52,7 @@ function loadLocalStorage(): boolean {
       if (!backedUp) backupCorruptStoredValue("notes", raw)
       return true
     }
-    if (droppedAny) persistHealedLoadedStore(CardTypes.NOTES, notes, raw)
+    if (droppedAny || rekeyedAny) persistHealedLoadedStore(CardTypes.NOTES, notes, raw)
     return false
   } catch {
     notes.value = {}
