@@ -143,6 +143,7 @@ export function ImageCard(props: ImageCardProps) {
     focusedItem.value = itemKey
     if (e.button !== 0) return
     disarmActiveDrags()
+    e.preventDefault()
     e.stopPropagation()
     initialResizeX.current = e.pageX
     initialResizeY.current = e.pageY
