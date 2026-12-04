@@ -173,6 +173,7 @@ export function ContextMenuPortal({
       !!lastMenuRestore &&
       lastMenuRestore.menuId !== menuId &&
       activeAtOpen === lastMenuRestore.target.deref() &&
+      !!activeAtOpen?.closest?.("[data-menu-trigger]") &&
       Date.now() - lastMenuRestoreAt < 1000
     const previouslyFocused =
       activeAtOpen &&
