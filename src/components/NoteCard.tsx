@@ -620,6 +620,7 @@ export function NoteCard(props: NoteCardProps) {
               <small>ctrl/cmd + back = delete</small>
               <small>ctrl/cmd + s = save</small>
               <small>ctrl/cmd + e = export</small>
+              <small>ctrl/cmd + f = search</small>
               <small>arrow keys = move card (shift = 50px)</small>
               <small>alt + arrow keys = resize card (shift = 50px)</small>
             </div>
