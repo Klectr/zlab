@@ -205,13 +205,6 @@ export function ImportButton() {
               prevFocusedItem in prevTexts)
               ? prevFocusedItem
               : null
-          for (const key of [CardTypes.NOTES, CardTypes.IMAGES, CardTypes.TEXTS]) {
-            try {
-              localStorage.removeItem(key)
-            } catch {
-              continue
-            }
-          }
           let restoreFailed = false
           for (const [key, store, raw] of [
             [CardTypes.NOTES, notes.notes, rawNotes],
