@@ -210,6 +210,10 @@ export function ContextMenuPortal({
             e.preventDefault()
             return
           }
+        } else if (idx < 0 && items.length) {
+          items[0].focus({ preventScroll: true })
+          e.preventDefault()
+          return
         } else if (idx >= 0 && idx < items.length - 1) {
           items[idx + 1].focus({ preventScroll: true })
           e.preventDefault()
