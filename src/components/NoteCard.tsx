@@ -167,6 +167,7 @@ export function NoteCard(props: NoteCardProps) {
   function _handleResizeMouseDown(e: Kiru.MouseEvent<HTMLButtonElement>) {
     if (e.button !== 0) return
     disarmActiveDrags()
+    e.preventDefault()
     initialResizeX.current = e.pageX
     initialResizeY.current = e.pageY
     initialResizeW.current = item.value.dimensions.w
