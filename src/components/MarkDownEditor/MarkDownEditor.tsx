@@ -233,6 +233,11 @@ export function MarkDownEditor(props: MarkDownEditorProps) {
               if (text && plainText && plainTextIsImageAddress(plainText, uriList)) {
                 text = ""
               }
+              if (text && plainText) {
+                const fileNames = new Set<string>()
+                for (const f of files) if (f.name) fileNames.add(f.name)
+                if (fileNames.has(plainText.trim())) text = ""
+              }
               if (text && !plainText) {
                 const lines = text.split(/\r?\n/).map((l) => l.trim()).filter((l) => !!l && !l.startsWith("#"))
                 if (lines.length > 0 && lines.every((l) => l.startsWith("file://"))) {
