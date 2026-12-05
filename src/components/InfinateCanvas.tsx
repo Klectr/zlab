@@ -17,7 +17,7 @@ import { TextItem } from "./TextItem"
 import texts from "../signals/texts"
 import { createDebounce } from "../utils/useDebounce"
 import { CardTypes } from "../types"
-import { claimSaveFailureReport, updateLocalStorage } from "../utils/localStorage"
+import { claimSaveFailureReport, resetLoadedCardIds, updateLocalStorage } from "../utils/localStorage"
 
 export default function InfiniteCanvas() {
   const containerRef = ref<HTMLDivElement>(null)
@@ -185,6 +185,7 @@ export default function InfiniteCanvas() {
     window.addEventListener("beforeunload", _flushPosition)
     window.addEventListener("pagehide", _flushPosition)
     window.addEventListener("keydown", _handleGlobalSave)
+    resetLoadedCardIds()
     const hadCorruptStore = [
       notes.loadLocalStorage(),
       images.loadLocalStorage(),
