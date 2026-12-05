@@ -1,4 +1,4 @@
-const CACHE_NAME = "zlab-v60"
+const CACHE_NAME = "zlab-v61"
 
 async function bodyLooksHtml(response) {
   try {
@@ -101,7 +101,7 @@ function offlinePageResponse() {
 async function matchOwnCache(request) {
   try {
     const cache = await caches.open(CACHE_NAME)
-    return await cache.match(request)
+    return await cache.match(request, { ignoreVary: true })
   } catch {
     return undefined
   }
@@ -137,7 +137,7 @@ async function cssRefs(cache, refs, fetchMissing = false) {
   const found = new Set()
   let missing = false
   for (const asset of [...refs].filter((a) => a.endsWith(".css"))) {
-    const cssResponse = await cache.match(asset)
+    const cssResponse = await cache.match(asset, { ignoreVary: true })
     let css = cssResponse ? await cssResponse.text() : ""
     if (!cssResponse && fetchMissing) {
       try {
@@ -166,14 +166,14 @@ async function pruneSupersededAssets(previousHtml, newHtml) {
       for (const ref of staleCss.refs) stale.add(ref)
       let derivedMissing = false
       for (const ref of newCss.refs) {
-        if (!(await cache.match(ref))) derivedMissing = true
+        if (!(await cache.match(ref, { ignoreVary: true }))) derivedMissing = true
       }
       if (derivedMissing) {
         for (const ref of staleCss.refs) keep.add(ref)
       }
     }
     try {
-      const current = await cache.match("/index.html")
+      const current = await cache.match("/index.html", { ignoreVary: true })
       const currentHtml = current ? await current.text() : ""
       if (currentHtml) {
         const currentRefs = assetRefs(currentHtml)
@@ -214,7 +214,7 @@ function shellResponseInit(response) {
 async function restoreShellPair(cache, previousHtml, newHtml, previousInit) {
   let currentHtml
   try {
-    const current = await cache.match("/index.html")
+    const current = await cache.match("/index.html", { ignoreVary: true })
     currentHtml = current ? await current.text() : ""
   } catch {
     return
@@ -263,12 +263,12 @@ self.addEventListener("install", (event) => {
         await Promise.all(
           OPTIONAL_SHELL.map(async (u) => {
             await staging.add(u).catch(() => {})
-            const staged = await staging.match(u).catch(() => undefined)
+            const staged = await staging.match(u, { ignoreVary: true }).catch(() => undefined)
             if (staged && (cacheForbidden(staged) || redirectedToDifferentPath(u, staged) || (await isHtmlForAsset(u, staged)) || !(await stableAssetBodyOk(u, staged))))
               await staging.delete(u).catch(() => {})
           })
         )
-        const shell = await staging.match("/index.html")
+        const shell = await staging.match("/index.html", { ignoreVary: true })
         if (shell) {
           const shellContentType = shell.headers?.get?.("content-type") ?? ""
           if (
@@ -283,7 +283,7 @@ self.addEventListener("install", (event) => {
         if (assets.length === 0) throw new Error("shell has no bundle assets")
         if (shell && redirectedOutsideShellPair(shell))
           throw new Error("shell redirected: /index.html")
-        const root = await staging.match("/")
+        const root = await staging.match("/", { ignoreVary: true })
         if (root) {
           const rootContentType = root.headers?.get?.("content-type") ?? ""
           if (
@@ -300,7 +300,7 @@ self.addEventListener("install", (event) => {
           throw new Error("root shell differs from index shell")
         await Promise.all(assets.map((a) => staging.add(a)))
         for (const asset of assets) {
-          const staged = await staging.match(asset)
+          const staged = await staging.match(asset, { ignoreVary: true })
           if (staged && cacheForbidden(staged))
             throw new Error("asset forbids caching: " + asset)
           if (staged && redirectedToDifferentPath(asset, staged))
@@ -311,7 +311,7 @@ self.addEventListener("install", (event) => {
             throw new Error("asset failed shape check: " + asset)
         }
         for (const asset of assets.filter((a) => a.endsWith(".css"))) {
-          const cssResponse = await staging.match(asset)
+          const cssResponse = await staging.match(asset, { ignoreVary: true })
           const css = cssResponse ? await cssResponse.text() : ""
           const refs = [
             ...new Set(
@@ -320,7 +320,7 @@ self.addEventListener("install", (event) => {
           ]
           await Promise.all(refs.map((r) => staging.add(r)))
           for (const r of refs) {
-            const stagedRef = await staging.match(r)
+            const stagedRef = await staging.match(r, { ignoreVary: true })
             if (!stagedRef) throw new Error("derived asset missing: " + r)
             if (cacheForbidden(stagedRef))
               throw new Error("derived asset forbids caching: " + r)
@@ -340,7 +340,7 @@ self.addEventListener("install", (event) => {
       let previousHtml = ""
       let previousInit
       try {
-        const previous = await live.match("/index.html")
+        const previous = await live.match("/index.html", { ignoreVary: true })
         previousHtml = previous ? await previous.text() : ""
         if (previous) previousInit = shellResponseInit(previous)
       } catch {}
@@ -358,7 +358,7 @@ self.addEventListener("install", (event) => {
       )
       try {
         for (const request of ordered) {
-          const response = await staging.match(request)
+          const response = await staging.match(request, { ignoreVary: true })
           if (response && cacheForbidden(response) && isShellEntry(request))
             throw new Error("shell forbids caching: " + new URL(request.url).pathname)
           if (response && !cacheForbidden(response)) await live.put(request, response)
@@ -470,7 +470,7 @@ self.addEventListener("fetch", (event) => {
               try {
                 newHtml = await textCopy.text()
                 const cache = await caches.open(CACHE_NAME)
-                const previous = await cache.match("/index.html")
+                const previous = await cache.match("/index.html", { ignoreVary: true })
                 previousHtml = previous ? await previous.text() : ""
                 if (previous) previousInit = shellResponseInit(previous)
               } catch {}
@@ -481,7 +481,7 @@ self.addEventListener("fetch", (event) => {
               try {
                 const cache = await caches.open(CACHE_NAME)
                 for (const ref of newRefs) {
-                  if (await cache.match(ref)) continue
+                  if (await cache.match(ref, { ignoreVary: true })) continue
                   try {
                     const fetched = await fetch(ref)
                     if (!fetched.ok || cacheForbidden(fetched) || redirectedToDifferentPath(ref, fetched) || (await isHtmlForAsset(ref, fetched)) || !(await stableAssetBodyOk(ref, fetched))) {
@@ -502,7 +502,7 @@ self.addEventListener("fetch", (event) => {
                   const { refs: derived } = await cssRefs(cache, newRefs)
                   await Promise.all(
                     [...derived].map(async (ref) => {
-                      if (await cache.match(ref)) return
+                      if (await cache.match(ref, { ignoreVary: true })) return
                       try {
                         const fetched = await fetch(ref)
                         if (fetched.ok && !cacheForbidden(fetched) && !redirectedToDifferentPath(ref, fetched) && !(await isHtmlForAsset(ref, fetched)) && (await stableAssetBodyOk(ref, fetched))) {
@@ -523,7 +523,7 @@ self.addEventListener("fetch", (event) => {
               let shellOk = false
               try {
                 const cache = await caches.open(CACHE_NAME)
-                const current = await cache.match("/index.html")
+                const current = await cache.match("/index.html", { ignoreVary: true })
                 const currentHtml = current ? await current.text() : ""
                 if (currentHtml !== previousHtml) return
                 try {
