@@ -704,6 +704,8 @@ export function TextItem(props: TextCardProps) {
   function _handleDrop(e: DragEvent) {
     const dt = e.dataTransfer
     if (!dt) return
+    const target = e.target as Element | null
+    if (target && typeof target.closest === "function" && target.closest("button")) return
     if ((dt.files ?? []).length || Array.from(dt.items ?? []).some((i) => i.kind === "file")) {
       let files = Array.from(dt.files ?? []).filter(isImageFileCandidate)
       if (!files.length) {
