@@ -127,6 +127,9 @@ export function TextItem(props: TextCardProps) {
   const openContextMenu = signal(false)
   const menuId = `text-menu-${itemKey}`
   const showHelp = signal(false)
+  const hovered = signal(false)
+  function _handleHoverEnter() { hovered.value = true }
+  function _handleHoverLeave() { hovered.value = false }
   const helpPinned = signal(false)
   const autoFocusText = consumeEditorFocus(itemKey)
 
@@ -140,7 +143,7 @@ export function TextItem(props: TextCardProps) {
     const elW = Math.min(elDems.width, canvasDimentsion.value.width)
     const elH = Math.min(elDems.height, canvasDimentsion.value.height)
     if (elW <= 0 || elH <= 0) return false
-    const floorActive = focusedItem.value === itemKey && elW <= 64
+    const floorActive = (focusedItem.value === itemKey || hovered.value) && elW <= 64
     const storeW = floorActive ? item.value.dimensions.w : elW
     const newDems: Card<CardTypes.TEXTS>['dimensions'] = { w: storeW, h: elH }
     const pos = item.value.position
@@ -831,6 +834,8 @@ export function TextItem(props: TextCardProps) {
         role="group"
         aria-label={`Text item${nameSuffix}`}
         onmousedown={_handleMouseDown}
+        onmouseenter={_handleHoverEnter}
+        onmouseleave={_handleHoverLeave}
         oncontextmenu={_handleMouseClick}
         className="group/textitem text-container dark:text-white transition flex flex-col justify-stretch rounded absolute touch-none"
         style={{
@@ -841,7 +846,7 @@ export function TextItem(props: TextCardProps) {
           left: `${it.position.x}px`,
           maxWidth: `${Math.max(0, canvasDimentsion.value.width - it.position.x)}px`,
           maxHeight: `${Math.max(0, canvasDimentsion.value.height - it.position.y)}px`,
-          minWidth: focusedItem.value === itemKey ? '64px' : '',
+          minWidth: focusedItem.value === itemKey || hovered.value ? '64px' : '',
           userSelect: focusedItem.value === itemKey ? 'text' : 'none',
         }}
       >
