@@ -4,6 +4,10 @@ import { createId } from "./createId"
 
 const loadedCardIds = new Set<string>()
 
+export function resetLoadedCardIds() {
+  loadedCardIds.clear()
+}
+
 export function claimLoadedCardId(id: string): string {
   let claimed = id
   while (loadedCardIds.has(claimed)) claimed = createId()
