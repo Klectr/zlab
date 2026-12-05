@@ -79,6 +79,14 @@ export function createImageCardFromFile(
   }
   const epochAtStart = getBoardEpoch()
   const focusAtStart = focusedItem.value
+  const viewportAtStart = clampToViewport
+    ? {
+        w: document.documentElement.clientWidth || window.innerWidth,
+        h: document.documentElement.clientHeight || window.innerHeight,
+        left: window.scrollX,
+        top: window.scrollY,
+      }
+    : null
   pendingImageLoads++
   let settled = false
   const settle = () => {
@@ -146,11 +154,11 @@ export function createImageCardFromFile(
         x: Math.min(Math.max(position.x, 0), maxPosition.x),
         y: Math.min(Math.max(position.y, 0), maxPosition.y),
       }
-      if (clampToViewport) {
-        const viewportW = document.documentElement.clientWidth || window.innerWidth
-        const viewportH = document.documentElement.clientHeight || window.innerHeight
-        const viewLeft = window.scrollX
-        const viewTop = window.scrollY
+      if (clampToViewport && viewportAtStart) {
+        const viewportW = viewportAtStart.w
+        const viewportH = viewportAtStart.h
+        const viewLeft = viewportAtStart.left
+        const viewTop = viewportAtStart.top
         cascadeMax = {
           x: Math.min(maxPosition.x, Math.max(viewLeft, viewLeft + viewportW - normalizedW)),
           y: Math.min(maxPosition.y, Math.max(viewTop, viewTop + viewportH - normalizedH)),
