@@ -276,7 +276,7 @@ export function ContextMenuPortal({
       else next = idx < 0 ? items.length - 1 : (idx - 1 + items.length) % items.length
       items[next].focus({ preventScroll: true })
     }
-    function _handleViewportChange() {
+    function _noteDismissalFocus() {
       const el = elRef.current
       const active = document.activeElement as HTMLElement | null
       const activeInPortal =
@@ -284,18 +284,21 @@ export function ContextMenuPortal({
         (!!el?.contains(active) ||
           !!active.closest?.("#context-menu-portal"))
       if (!activeInPortal) dismissedWithoutFocusRestore = true
+    }
+    function _handleViewportChange() {
+      _noteDismissalFocus()
       closeAction?.()
     }
     function _handleScroll(e: Event) {
       const el = elRef.current
       if (el && e.target instanceof Node && el.contains(e.target)) return
-      dismissedWithoutFocusRestore = true
+      _noteDismissalFocus()
       closeAction?.()
     }
     function _handleWheel(e: Event) {
       const el = elRef.current
       if (el && e.target instanceof Node && el.contains(e.target)) return
-      dismissedWithoutFocusRestore = true
+      _noteDismissalFocus()
       closeAction?.()
     }
     function _handleFocusIn(e: FocusEvent) {
