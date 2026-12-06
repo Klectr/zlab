@@ -8,7 +8,7 @@ import { tags } from "@lezer/highlight"
 import { effect, onCleanup, onMount, ref, setup } from "kiru"
 import { initThemeDetector, isDarkTheme } from "../../utils/useThemeDetector"
 import { imageFilesFromHtml, isImageFileCandidate } from "../../utils/createImageCard"
-import { plainTextIsImageAddress } from "../../utils/plainTextIsImageAddress"
+import { isImageCompanionText, plainTextIsImageAddress } from "../../utils/plainTextIsImageAddress"
 import { residualTextFromHtml } from "../../utils/residualTextFromHtml"
 
 const selectionAfterDropInsert = (state: EditorState, from: number, to: number, insertLength: number) => {
@@ -236,7 +236,7 @@ export function MarkDownEditor(props: MarkDownEditorProps) {
               if (text && plainText) {
                 const fileNames = new Set<string>()
                 for (const f of files) if (f.name) fileNames.add(f.name)
-                if (fileNames.has(plainText.trim())) text = ""
+                if (isImageCompanionText(plainText, fileNames, uriList)) text = ""
               }
               if (text && !plainText) {
                 const lines = text.split(/\r?\n/).map((l) => l.trim()).filter((l) => !!l && !l.startsWith("#"))
@@ -383,6 +383,10 @@ export function MarkDownEditor(props: MarkDownEditorProps) {
                 const trimmed = text.trim()
                 if (plainTextIsImageAddress(text, uriList) || (!!uriList && trimmed === uriList.trim())) {
                   text = ""
+                } else {
+                  const fileNames = new Set<string>()
+                  for (const f of files) if (f.name) fileNames.add(f.name)
+                  if (isImageCompanionText(text, fileNames, uriList)) text = ""
                 }
               }
               if (!text) {
