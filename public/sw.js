@@ -1,4 +1,5 @@
-const CACHE_NAME = "zlab-v62"
+const CACHE_NAME = "zlab-v63"
+const NAVIGATION_TIMEOUT_MS = 3000
 
 async function bodyLooksHtml(response) {
   try {
@@ -447,8 +448,16 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return
 
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request)
+    const navigationFallback = async () => {
+      const cachedExact = await matchOwnCache(request)
+      if (cachedExact) return cachedExact
+      if (isShellFallbackPath(url.pathname)) {
+        const cachedShell = await matchOwnCache("/index.html")
+        if (cachedShell) return cachedShell
+      }
+      return offlinePageResponse()
+    }
+    const networkResponse = fetch(request)
         .then(async (response) => {
           if (!response.ok) {
             if (response.type === "opaqueredirect") return response
@@ -574,15 +583,19 @@ self.addEventListener("fetch", (event) => {
           }
           return response
         })
-        .catch(async () => {
-          const cachedExact = await matchOwnCache(request)
-          if (cachedExact) return cachedExact
-          if (isShellFallbackPath(url.pathname)) {
-            const cachedShell = await matchOwnCache("/index.html")
-            if (cachedShell) return cachedShell
-          }
-          return offlinePageResponse()
-        })
+        .catch(navigationFallback)
+    let navigationTimer
+    const navigationTimeout = new Promise((resolve) => {
+      navigationTimer = setTimeout(
+        () => resolve(navigationFallback()),
+        NAVIGATION_TIMEOUT_MS
+      )
+    })
+    event.respondWith(
+      Promise.race([networkResponse, navigationTimeout]).then((response) => {
+        clearTimeout(navigationTimer)
+        return response
+      })
     )
     return
   }
