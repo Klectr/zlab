@@ -255,7 +255,9 @@ export function MarkDownEditor(props: MarkDownEditorProps) {
                 const htmlText = pastedHtml || (typeof dt?.getData === "function" ? dt.getData("text/html") : "")
                 if (/<img[\s/>]/i.test(htmlText)) {
                   const residual = residualTextFromHtml(htmlText)
-                  if (residual && !plainTextIsImageAddress(residual, uriList)) {
+                  const fileNames = new Set<string>()
+                  for (const f of files) if (f.name) fileNames.add(f.name)
+                  if (residual && !plainTextIsImageAddress(residual, uriList) && !isImageCompanionText(residual, fileNames, uriList)) {
                     text = residual
                     fromHtml = true
                   }
@@ -394,7 +396,9 @@ export function MarkDownEditor(props: MarkDownEditorProps) {
                 if (/<img[\s/>]/i.test(htmlText)) {
                   const residual = residualTextFromHtml(htmlText)
                   const uriList = typeof dt?.getData === "function" ? dt.getData("text/uri-list") : ""
-                  if (residual && !plainTextIsImageAddress(residual, uriList)) text = residual
+                  const fileNames = new Set<string>()
+                  for (const f of files) if (f.name) fileNames.add(f.name)
+                  if (residual && !plainTextIsImageAddress(residual, uriList) && !isImageCompanionText(residual, fileNames, uriList)) text = residual
                 }
               }
               let pos = editorView.state.selection.main.head
