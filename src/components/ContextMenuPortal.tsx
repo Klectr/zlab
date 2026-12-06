@@ -297,7 +297,10 @@ export function ContextMenuPortal({
     }
     function _handleWheel(e: Event) {
       const el = elRef.current
-      if (el && e.target instanceof Node && el.contains(e.target)) return
+      if (el && e.target instanceof Node && el.contains(e.target)) {
+        e.preventDefault()
+        return
+      }
       _noteDismissalFocus()
       closeAction?.()
     }
@@ -318,7 +321,7 @@ export function ContextMenuPortal({
     })
     window.addEventListener("wheel", _handleWheel, {
       capture: true,
-      passive: true,
+      passive: false,
     })
     window.addEventListener("resize", _handleViewportChange)
     window.addEventListener("blur", _handleViewportChange)
