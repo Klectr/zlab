@@ -33,7 +33,7 @@ function loadLocalStorage(): boolean {
     let droppedAny = false
     let rekeyedAny = false
     for (const [key, entry] of Object.entries(texts.value)) {
-      if (!isValidCardEntry(entry, true, key)) {
+      if (!isValidCardEntry(entry, true, key, false, CardTypes.TEXTS)) {
         delete texts.value[key]
         droppedAny = true
         continue

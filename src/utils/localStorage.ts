@@ -186,13 +186,26 @@ export function canonicalImageContents(contents: string): string {
   )
 }
 
+const legacyTypeAlias: Record<CardTypes, string> = {
+  [CardTypes.NOTES]: "note",
+  [CardTypes.IMAGES]: "image",
+  [CardTypes.TEXTS]: "text",
+}
+
 export function isValidCardEntry(
   value: unknown,
   needsFontSize: boolean,
   expectedId?: string,
-  isImage?: boolean
+  isImage?: boolean,
+  expectedType?: CardTypes
 ) {
   if (!isRecord(value)) return false
+  if (
+    expectedType !== undefined &&
+    value.type !== expectedType &&
+    value.type !== legacyTypeAlias[expectedType]
+  )
+    return false
   if (expectedId !== undefined && value.id !== expectedId) return false
   if (value.id === "__proto__") return false
   if (typeof value.title !== "string") return false
