@@ -1,4 +1,4 @@
-const CACHE_NAME = "zlab-v61"
+const CACHE_NAME = "zlab-v62"
 
 async function bodyLooksHtml(response) {
   try {
@@ -368,6 +368,34 @@ self.addEventListener("install", (event) => {
         await caches.delete(stagingName).catch(() => {})
         throw err
       }
+      try {
+        const prefix = CACHE_NAME.replace(/\d+$/, "")
+        const currentVersion = Number(CACHE_NAME.match(/\d+$/)?.[0] ?? 0)
+        const releasePattern = new RegExp("^" + prefix + "(\\d+)$")
+        const previousNames = (await caches.keys())
+          .map((key) => {
+            const m = releasePattern.exec(key)
+            return m !== null && Number(m[1]) < currentVersion
+              ? { key, version: Number(m[1]) }
+              : null
+          })
+          .filter((entry) => entry !== null)
+          .sort((a, b) => b.version - a.version)
+        for (const u of OPTIONAL_SHELL) {
+          const existing = await live.match(u, { ignoreVary: true }).catch(() => undefined)
+          if (existing) continue
+          for (const { key } of previousNames) {
+            const previousCache = await caches.open(key).catch(() => undefined)
+            const carried = previousCache
+              ? await previousCache.match(u, { ignoreVary: true }).catch(() => undefined)
+              : undefined
+            if (carried && !cacheForbidden(carried)) {
+              await live.put(u, carried)
+              break
+            }
+          }
+        }
+      } catch {}
       await caches.delete(stagingName).catch(() => {})
       await pruneSupersededAssets(previousHtml, newHtml)
       await self.skipWaiting().catch(() => {})
