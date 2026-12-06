@@ -730,7 +730,22 @@ export function TextItem(props: TextCardProps) {
       return
     }
     const html = typeof dt.getData === "function" ? dt.getData("text/html") : ""
-    if (!/<img[\s/>]/i.test(html)) return
+    if (!/<img[\s/>]/i.test(html)) {
+      if (target && typeof target.closest === "function" && target.closest(".text-p")) return
+      let plain = _companionText(dt)
+      if (!plain && html) plain = _textFromHtml(html) || null
+      if (!plain) return
+      const el = pRef.current
+      const sel = document.getSelection()
+      if (el && sel && sel.rangeCount > 0) {
+        const r = sel.getRangeAt(0)
+        if (!r.collapsed && el.contains(r.commonAncestorContainer) && r.toString() === plain) r.deleteContents()
+      }
+      _focusForDrop()
+      const caretPlaced = _placeCaretAtDropPoint(e)
+      _insertPlainText(plain, !caretPlaced)
+      return
+    }
     const companion = _companionText(dt)
     if (!companion) return
     _focusForDrop()
