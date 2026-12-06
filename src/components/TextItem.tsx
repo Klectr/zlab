@@ -14,7 +14,7 @@ import { consumeEditorFocus } from "../utils/editorFocus"
 import { useToast } from "./Toast"
 import { cardSnippet, textCardName } from "../utils/cardName"
 import { createImageCardFromFile, imageFilesFromHtml, isImageFileCandidate } from "../utils/createImageCard"
-import { plainTextIsImageAddress } from "../utils/plainTextIsImageAddress"
+import { isImageCompanionText } from "../utils/plainTextIsImageAddress"
 import { MenuIcon } from "./icons/MenuIcon"
 import { HelpIcon } from "./icons/HelpIcon"
 import { EditorView } from "@codemirror/view"
@@ -595,13 +595,20 @@ export function TextItem(props: TextCardProps) {
   function _companionText(dt: DataTransfer): string | null {
     let plain = typeof dt.getData === "function" ? dt.getData("text/plain") : ""
     const uriList = typeof dt.getData === "function" ? dt.getData("text/uri-list") : ""
-    if (plain && plainTextIsImageAddress(plain, uriList)) plain = ""
+    const fileNames = new Set<string>()
+    for (const f of Array.from(dt.files ?? [])) if (f.name) fileNames.add(f.name)
+    for (const i of Array.from(dt.items ?? [])) {
+      if (i.kind !== "file") continue
+      const f = typeof i.getAsFile === "function" ? i.getAsFile() : null
+      if (f?.name) fileNames.add(f.name)
+    }
+    if (plain && isImageCompanionText(plain, fileNames, uriList)) plain = ""
     if (!plain) {
       const html = typeof dt.getData === "function" ? dt.getData("text/html") : ""
       if (/<img[\s/>]/i.test(html)) plain = _textFromHtml(html)
     }
     if (!plain) return null
-    if (plainTextIsImageAddress(plain, uriList)) return null
+    if (isImageCompanionText(plain, fileNames, uriList)) return null
     return plain
   }
 

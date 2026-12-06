@@ -9,7 +9,7 @@ import { CardSelector } from "./cardSelector/CardSelector"
 import { Logo } from "./Logo"
 import { useThemeDetector } from "../utils/useThemeDetector"
 import { createImageCardFromFile, imageFilesFromHtml, isImageFileCandidate } from "../utils/createImageCard"
-import { plainTextIsImageAddress } from "../utils/plainTextIsImageAddress"
+import { isImageCompanionText } from "../utils/plainTextIsImageAddress"
 import { residualTextFromHtml } from "../utils/residualTextFromHtml"
 import { disarmActiveDrags } from "../utils/activeDrag"
 import { useToast } from "./Toast"
@@ -124,7 +124,7 @@ export default function InfiniteCanvas() {
           const plainTrim = plain.trim()
           if (plainTrim) {
             const uriList = dt && typeof dt.getData === "function" ? dt.getData("text/uri-list") : ""
-            if (!plainTextIsImageAddress(plain, uriList)) return
+            if (!isImageCompanionText(plain, new Set<string>(), uriList)) return
           }
           toast.showToast("error", "Could not load that image!")
           return
@@ -143,7 +143,7 @@ export default function InfiniteCanvas() {
             const plainTrim = plain.trim()
             if (plainTrim) {
               const uriList = dt && typeof dt.getData === "function" ? dt.getData("text/uri-list") : ""
-              if (!plainTextIsImageAddress(plain, uriList)) return
+              if (!isImageCompanionText(plain, new Set<string>(), uriList)) return
             }
             toast.showToast("error", "Only image files can be dropped.")
           }
