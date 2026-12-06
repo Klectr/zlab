@@ -186,6 +186,26 @@ export function canonicalImageContents(contents: string): string {
   )
 }
 
+export function stripUnknownCardFields(
+  entry: Record<string, unknown>,
+  needsFontSize: boolean
+) {
+  const allowed = needsFontSize
+    ? ["id", "type", "title", "contents", "position", "dimensions", "fontSize"]
+    : ["id", "type", "title", "contents", "position", "dimensions"]
+  for (const key of Object.keys(entry)) {
+    if (!allowed.includes(key)) delete entry[key]
+  }
+  const position = entry.position as Record<string, unknown>
+  for (const key of Object.keys(position)) {
+    if (key !== "x" && key !== "y") delete position[key]
+  }
+  const dimensions = entry.dimensions as Record<string, unknown>
+  for (const key of Object.keys(dimensions)) {
+    if (key !== "w" && key !== "h") delete dimensions[key]
+  }
+}
+
 const legacyTypeAlias: Record<CardTypes, string> = {
   [CardTypes.NOTES]: "note",
   [CardTypes.IMAGES]: "image",

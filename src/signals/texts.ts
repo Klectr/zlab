@@ -6,6 +6,7 @@ import {
   claimLoadedCardId,
   clampCardEntryToCanvas,
   isValidCardEntry,
+  stripUnknownCardFields,
   persistHealedLoadedStore,
 } from "../utils/localStorage"
 import { createId } from "../utils/createId"
@@ -38,6 +39,7 @@ function loadLocalStorage(): boolean {
         droppedAny = true
         continue
       }
+      stripUnknownCardFields(entry as unknown as Record<string, unknown>, true)
       clampCardEntryToCanvas(entry, canvasDimentsion.value, true)
       entry.type = CardTypes.TEXTS
       const claimedId = claimLoadedCardId(key)
